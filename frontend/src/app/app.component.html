@@ -1,0 +1,73 @@
+<div class="container">
+  <header class="header">
+    <div class="header-left">
+      <h1>Panel de Control de Seguridad (RBAC)</h1>
+      <p class="user-info" *ngIf="username">
+        Bienvenido, <strong>{{ username }}</strong>
+      </p>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-danger" (click)="logout()">
+        <i class="pi pi-sign-out"></i> Cerrar Sesión
+      </button>
+    </div>
+  </header>
+
+  <section class="roles-section">
+    <h3>Roles Asignados:</h3>
+    <div class="badges">
+      <span *ngFor="let role of roles" class="badge badge-role">
+        {{ role }}
+      </span>
+      <span *ngIf="roles.length === 0" class="badge badge-none">Sin roles asignados</span>
+    </div>
+  </section>
+
+  <section class="actions-section">
+    <div class="action-card">
+      <h3>Acceso a Recurso de Usuario</h3>
+      <button class="btn btn-blue" (click)="callUserEndpoint()">
+        <i class="pi pi-user"></i> Probar Endpoint Usuario
+      </button>
+
+      <!-- Response boxes for User Endpoint -->
+      <div *ngIf="userStatus === 200" class="response-box box-green">
+        <div class="response-title">200 OK - Éxito</div>
+        <pre>{{ userResponse | json }}</pre>
+      </div>
+
+      <div *ngIf="userStatus === 403" class="response-box box-red">
+        <div class="response-title">403 Forbidden - Acceso Denegado</div>
+        <pre>{{ userError | json }}</pre>
+      </div>
+
+      <div *ngIf="userStatus && userStatus !== 200 && userStatus !== 403" class="response-box box-red">
+        <div class="response-title">Error {{ userStatus }}</div>
+        <pre>{{ userError | json }}</pre>
+      </div>
+    </div>
+
+    <div class="action-card">
+      <h3>Acceso a Recurso de Administración</h3>
+      <button class="btn btn-purple" (click)="callAdminEndpoint()">
+        <i class="pi pi-shield"></i> Probar Endpoint Admin
+      </button>
+
+      <!-- Response boxes for Admin Endpoint -->
+      <div *ngIf="adminStatus === 200" class="response-box box-blue">
+        <div class="response-title">200 OK - Éxito</div>
+        <pre>{{ adminResponse | json }}</pre>
+      </div>
+
+      <div *ngIf="adminStatus === 403" class="response-box box-red">
+        <div class="response-title">403 Forbidden - Acceso Denegado</div>
+        <pre>{{ adminError | json }}</pre>
+      </div>
+
+      <div *ngIf="adminStatus && adminStatus !== 200 && adminStatus !== 403" class="response-box box-red">
+        <div class="response-title">Error {{ adminStatus }}</div>
+        <pre>{{ adminError | json }}</pre>
+      </div>
+    </div>
+  </section>
+</div>
