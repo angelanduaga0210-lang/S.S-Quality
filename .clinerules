@@ -1,0 +1,18 @@
+﻿# Reglas de Orquestacion (PoC RBAC)
+Regla estricta: NUNCA modifiques ni sobrescribas archivos de codigo fuente al encender o apagar el proyecto.
+
+## Cuando el usuario pida APAGAR o DETENER el proyecto:
+1. Libera los puertos 8082 y 4200 ejecutando:
+   Get-NetTCPConnection -LocalPort 8082,4200 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id .OwningProcess -Force -ErrorAction SilentlyContinue }
+2. Deten Keycloak ejecutando:
+   docker compose down
+3. Verifica que ya no respondan los puertos 8080, 8082 y 4200 e informa al usuario.
+
+## Cuando el usuario pida PRENDER, ENCENDER o INICIAR el proyecto:
+1. Levanta Keycloak en segundo plano ejecutando:
+   docker compose up -d
+2. Arranca el Backend (Spring Boot) en una ventana separada para no bloquear la terminal:
+   Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd C:\Proyectos\poc-rbac\backend; .\mvnw.cmd spring-boot:run"
+3. Arranca el Frontend (Angular) en otra ventana separada:
+   Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd C:\Proyectos\poc-rbac\frontend; npm start"
+4. Ejecuta Start-Sleep -Seconds 25 y revisa que los puertos 8080, 8082 y 4200 esten escuchando con Get-NetTCPConnection -LocalPort 8080,8082,4200 -State Listen -ErrorAction SilentlyContinue antes de avisar que http://localhost:4200 esta listo.
