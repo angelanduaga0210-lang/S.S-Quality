@@ -1,66 +1,26 @@
-# Prueba de Concepto (PoC) - Seguridad RBAC con Keycloak, Spring Boot y Angular
+﻿# PoC Control de Acceso Basado en Roles (RBAC)
 
-Esta Prueba de Concepto implementa un sistema completo de Control de Acceso Basado en Roles (**RBAC**) utilizando **Keycloak 24** como proveedor de identidad, **Spring Boot 3** como servidor de recursos protegido por JWT y **Angular 17** como aplicación cliente Single Page Application (SPA).
+Prueba de concepto de autenticación y autorización centralizada utilizando **Keycloak 24**, **Spring Boot 3** y **Angular 17**, con orquestación automatizada del ciclo de vida mediante **Cline** (`.clinerules`).
 
----
+## Arquitectura y Puertos
+- **Keycloak 24 (Docker):** `http://localhost:8080` (Realm: `POC-REALM`)
+- **Backend (Spring Boot 3):** `http://localhost:8082`
+- **Frontend (Angular 17):** `http://localhost:4200`
 
-## 🏗️ Arquitectura de la Solución
+## Credenciales de Prueba
+| Usuario | Contraseña | Roles Asignados | Acceso |
+| :--- | :--- | :--- | :--- |
+| `usuario_user` | `123` | `ROLE_USER` | Endpoint Usuario (`200 OK`), Endpoint Admin (`403 Forbidden`) |
+| `usuario_admin` | `123` | `ROLE_ADMIN`, `ROLE_USER` | Ambos endpoints (`200 OK`) |
 
-```
-+------------------+         Login / Tokens         +--------------------+
-|  Angular 17 SPA  | <----------------------------> |    Keycloak 24     |
-|   (Puerto 4200)  |                                |   (Puerto 8080)    |
-+------------------+                                +--------------------+
-         |                                                    |
-         | HTTP GET con Bearer Token                          |
-         v                                                    |
-+------------------------------------+                        |
-|        Spring Boot 3 Backend       | <----------------------+
-|           (Puerto 8082)            |     Valida Firma JWT
-|  - /api/user (ROLE_USER)           |     e Issuer (Issuer-URI)
-|  - /api/admin (ROLE_ADMIN)         |
-+------------------------------------+
-```
+## Ejecución Automatizada con IA (Cline)
+El repositorio incluye el archivo `.clinerules` en la raíz para gestionar los servicios sin intervención manual:
+1. Abre la carpeta raíz en **VS Code** con **Cline** en modo **`Act`** (con *Execute commands* activo en *Auto-approve*).
+2. Escribe **`Prende`** en el chat de Cline para levantar Keycloak, Spring Boot y Angular automáticamente.
+3. Ingresa a `http://localhost:4200` en tu navegador.
+4. Escribe **`Apaga`** en el chat de Cline para liberar los puertos (`8082`, `4200`) y detener los contenedores.
 
----
-
-## 🔑 Credenciales de Prueba
-
-Keycloak se inicializa automáticamente con el realm `poc-realm` y los siguientes usuarios:
-
-1. **Usuario Normal (`usuario_user`)**:
-   - **Contraseña:** `123`
-   - **Roles asignados:** `ROLE_USER`
-   - **Resultado esperado:** Acceso concedido a `/api/user` (200 OK). Acceso denegado a `/api/admin` (403 Forbidden).
-
-2. **Administrador (`usuario_admin`)**:
-   - **Contraseña:** `123`
-   - **Roles asignados:** `ROLE_ADMIN`, `ROLE_USER`
-   - **Resultado esperado:** Acceso concedido tanto a `/api/user` como a `/api/admin` (200 OK).
-
----
-
-## 🚀 Instrucciones de Ejecución
-
-### 1. Iniciar Keycloak (Docker)
-En la raíz del proyecto (`poc-rbac`), asegúrate de que el puerto `8080` esté libre y levanta el contenedor con Docker Compose:
-```bash
-docker compose up -d
-```
-*(Puedes verificar que Keycloak esté listo accediendo a http://localhost:8080).*
-
-### 2. Ejecutar el Backend (Spring Boot en puerto 8082)
-Navega a la carpeta `./backend` y arranca la aplicación con Maven Wrapper:
-```bash
-cd backend
-./mvnw.cmd spring-boot:run
-```
-
-### 3. Ejecutar el Frontend (Angular en puerto 4200)
-Navega a la carpeta `./frontend` y arranca el servidor de desarrollo de Angular:
-```bash
-cd frontend
-npx ng serve --port 4200
-```
-
-Abre tu navegador e ingresa a **`http://localhost:4200`**. La aplicación te redirigirá automáticamente a la pantalla de login de Keycloak. Una vez autenticado, podrás visualizar tus roles y probar los endpoints protegidos con respuesta visual en tiempo real.
+## Ejecución Manual (Alternativa)
+1. **Keycloak:** `docker compose up -d`
+2. **Backend:** `cd backend && .\mvnw.cmd spring-boot:run`
+3. **Frontend:** `cd frontend && npm start`
