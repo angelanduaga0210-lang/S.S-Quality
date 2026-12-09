@@ -70,4 +70,46 @@
       </div>
     </div>
   </section>
+
+    <section class="actions-section" style="margin-top: 20px;">
+      <div class="action-card" style="width: 100%;">
+        <h3>Consultar Datos del Cliente (Prueba de Campos)</h3>
+        <button class="btn btn-blue" (click)="callDatosClienteEndpoint()" style="background-color: #0d6efd;">
+          <i class="pi pi-id-card"></i> Consultar Datos del Cliente (Prueba de Campos)
+        </button>
+
+        <div *ngIf="datosClienteStatus === 200" class="response-box box-green" style="margin-top: 15px;">
+          <div class="response-title">200 OK - Datos del Cliente (Granularidad Dinámica)</div>
+          <div style="overflow-x: auto; margin-top: 10px;">
+            <table style="width: 100%; border-collapse: collapse; background: #fff; color: #333; text-align: left; font-size: 0.9rem;">
+              <thead>
+                <tr style="background-color: #e2e8f0; border-bottom: 2px solid #cbd5e1;">
+                  <th style="padding: 10px; border: 1px solid #cbd5e1;">Usuario</th>
+                  <th style="padding: 10px; border: 1px solid #cbd5e1;">Teléfono</th>
+                  <th style="padding: 10px; border: 1px solid #cbd5e1;">Núm. Empleado</th>
+                  <th *ngIf="hasColumn('saldo')" style="padding: 10px; border: 1px solid #cbd5e1;">Saldo</th>
+                  <th *ngIf="hasColumn('numero_cuenta')" style="padding: 10px; border: 1px solid #cbd5e1;">Núm. Cuenta</th>
+                  <th *ngIf="hasColumn('rfc')" style="padding: 10px; border: 1px solid #cbd5e1;">RFC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of datosClienteResponse" style="border-bottom: 1px solid #e2e8f0;">
+                  <td style="padding: 10px; border: 1px solid #e2e8f0;">{{ row.usuario }}</td>
+                  <td style="padding: 10px; border: 1px solid #e2e8f0;">{{ row.telefono }}</td>
+                  <td style="padding: 10px; border: 1px solid #e2e8f0;">{{ row.numero_empleado }}</td>
+                  <td *ngIf="hasColumn('saldo')" style="padding: 10px; border: 1px solid #e2e8f0;">{{ row.saldo || '-' }}</td>
+                  <td *ngIf="hasColumn('numero_cuenta')" style="padding: 10px; border: 1px solid #e2e8f0;">{{ row.numero_cuenta || '-' }}</td>
+                  <td *ngIf="hasColumn('rfc')" style="padding: 10px; border: 1px solid #e2e8f0;">{{ row.rfc || '-' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div *ngIf="datosClienteStatus && datosClienteStatus !== 200" class="response-box box-red" style="margin-top: 15px;">
+          <div class="response-title">Error {{ datosClienteStatus }}</div>
+          <pre>{{ datosClienteError | json }}</pre>
+        </div>
+      </div>
+    </section>
 </div>

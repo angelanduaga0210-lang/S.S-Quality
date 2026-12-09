@@ -22,33 +22,37 @@ export class AppComponent implements OnInit {
   adminError: any = null;
   adminStatus: number | null = null;
 
+  datosClienteResponse: any = null;
+  datosClienteError: any = null;
+  datosClienteStatus: number | null = null;
+
   constructor(
     private keycloakService: KeycloakService,
     private http: HttpClient,
     private cdr: ChangeDetectorRef
   ) {}
 
- async ngOnInit(): Promise<void> {
-  const loggedIn = await this.keycloakService.isLoggedIn();
-  if (!loggedIn) {
-    return;
+  async ngOnInit(): Promise<void> {
+    const loggedIn = await this.keycloakService.isLoggedIn();
+    if (!loggedIn) {
+      return;
+    }
+
+    const kc = this.keycloakService.getKeycloakInstance();
+    const tokenData = (kc.tokenParsed ?? {}) as Record<string, any>;
+
+    this.username = tokenData['preferred_username'] || 'Usuario';
+
+    const realmRoles: string[] = tokenData['realm_access']?.['roles'] ?? [];
+    const instanceRoles: string[] = kc.realmAccess?.roles ?? [];
+    const helperRoles: string[] = this.keycloakService.getUserRoles(true) ?? [];
+
+    this.roles = Array.from(
+      new Set([...realmRoles, ...instanceRoles, ...helperRoles])
+    ).filter((role: string) => role.startsWith('ROLE_'));
+
+    this.cdr.detectChanges();
   }
-
-  const kc = this.keycloakService.getKeycloakInstance();
-  const tokenData = (kc.tokenParsed ?? {}) as Record<string, any>;
-
-  this.username = tokenData['preferred_username'] || 'Usuario';
-
-  const realmRoles: string[] = tokenData['realm_access']?.['roles'] ?? [];
-  const instanceRoles: string[] = kc.realmAccess?.roles ?? [];
-  const helperRoles: string[] = this.keycloakService.getUserRoles(true) ?? [];
-
-  this.roles = Array.from(
-    new Set([...realmRoles, ...instanceRoles, ...helperRoles])
-  ).filter((role: string) => role.startsWith('ROLE_'));
-
-  this.cdr.detectChanges();
-}
 
   logout() {
     this.keycloakService.logout('http://localhost:4200');
@@ -93,5 +97,33 @@ export class AppComponent implements OnInit {
       }
     });
   }
+
+  callDatosClienteEndpoint() {
+    this.datosClienteResponse = null;
+    this.datosClienteError = null;
+    this.datosClienteStatus = null;
+    this.cdr.detectChanges();
+
+    this.http.get('http://localhost:8082/api/datos-cliente').subscribe({
+      next: (res: any) => {
+        this.datosClienteResponse = res;
+        this.datosClienteStatus = 200;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        this.datosClienteError = err.error || err.message;
+        this.datosClienteStatus = err.status;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  hasColumn(columnName: string): boolean {
+    if (!this.datosClienteResponse || !Array.isArray(this.datosClienteResponse) || this.datosClienteResponse.length === 0) {
+      return false;
+    }
+    return this.datosClienteResponse.some((row: any) => row[columnName] !== undefined && row[columnName] !== null);
+  }
 }
+
 
