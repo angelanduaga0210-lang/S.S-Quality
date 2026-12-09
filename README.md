@@ -4,10 +4,19 @@ Prueba de concepto de autenticación y autorización centralizada utilizando **K
 
 ## Arquitectura y Puertos
 - **Keycloak 24 (Docker):** `http://localhost:8080` (Realm: `POC-REALM`)
+- **Consola Administrativa de Keycloak:** `http://localhost:8080/admin`
 - **Backend (Spring Boot 3):** `http://localhost:8082`
 - **Frontend (Angular 17):** `http://localhost:4200`
 
-## Credenciales de Prueba
+## Credenciales de Acceso
+
+### 1. Administración de Keycloak
+- **URL:** `http://localhost:8080/admin`
+- **Usuario:** `admin`
+- **Contraseña:** `admin`
+*(Nota: Una vez dentro, selecciona el realm **`POC-REALM`** en el menú desplegable superior izquierdo para gestionar usuarios y roles).*
+
+### 2. Usuarios de Prueba (Aplicación Angular)
 | Usuario | Contraseña | Roles Asignados | Acceso |
 | :--- | :--- | :--- | :--- |
 | `usuario_user` | `123` | `ROLE_USER` | Endpoint Usuario (`200 OK`), Endpoint Admin (`403 Forbidden`) |
